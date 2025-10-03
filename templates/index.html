@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="add">
+  <h2>Add / Edit Note</h2>
+  <form id="note-form" method="post" action="{{ url_for('add') }}">
+    <input id="f-title" name="title" placeholder="Title" required>
+    <input id="f-tags" name="tags" placeholder="Tags (comma-separated)">
+    <textarea id="f-content" name="content" rows="6" placeholder="Write in Markdown…" required></textarea>
+    <button id="f-submit" type="submit">Add</button>
+    <button id="f-cancel" type="button" class="secondary" style="display:none;">Cancel edit</button>
+  </form>
+</section>
+
+<section class="list">
+  <h2>All Notes ({{ notes|length }})</h2>
+  {% if not notes %}
+    <p>No notes yet.</p>
+  {% else %}
+    <ul class="notes">
+      {% for n in notes %}
+        <li data-id="{{ n.id }}">
+          <div class="meta">
+            <strong>{{ n.title }}</strong>
+            {% for t in n.tag_list() %}
+              <a class="tag" href="{{ url_for('index', tag=t) }}">#{{ t }}</a>
+            {% endfor %}
+            <small>updated {{ n.updated_at.strftime('%Y-%m-%d %H:%M') }}</small>
+          </div>
+
+          <article class="content">{{ n.content|md|safe }}</article>
+
+          <div class="actions">
+            <button class="edit"
+              data-id="{{ n.id }}"
+              data-title="{{ n.title|e }}"
+              data-tags="{{ n.tags|e }}"
+              data-content="{{ n.content|e }}"
+            >Edit</button>
+
+            <form method="post" action="{{ url_for('delete', note_id=n.id) }}" onsubmit="return confirm('Delete this note?')">
+              <button class="danger" type="submit">Delete</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+
+<script>
+const form = document.getElementById('note-form');
+const titleEl = document.getElementById('f-title');
+const tagsEl = document.getElementById('f-tags');
+const contentEl = document.getElementById('f-content');
+const submitBtn = document.getElementById('f-submit');
+const cancelBtn = document.getElementById('f-cancel');
+
+document.querySelectorAll('button.edit').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.id;
+    titleEl.value = btn.dataset.title || '';
+    tagsEl.value = btn.dataset.tags || '';
+    contentEl.value = btn.dataset.content || '';
+    form.action = `/edit/${id}`;
+    submitBtn.textContent = 'Save';
+    cancelBtn.style.display = 'inline-block';
+  });
+});
+
+cancelBtn.addEventListener('click', () => {
+  form.action = '{{ url_for("add") }}';
+  form.reset();
+  submitBtn.textContent = 'Add';
+  cancelBtn.style.display = 'none';
+});
+</script>
+
+{% endblock %}

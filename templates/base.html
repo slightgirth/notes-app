@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Notes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <h1>🗒️ Notes</h1>
+    <form class="search" method="get" action="{{ url_for('index') }}">
+      <input type="text" name="q" placeholder="Search title/content/tags…" value="{{ q|default('') }}">
+      <input type="text" name="tag" placeholder="Filter by tag…" value="{{ tag|default('') }}">
+      <button type="submit">Search</button>
+      {% if q or tag %}
+        <a class="clear" href="{{ url_for('index') }}">Clear</a>
+      {% endif %}
+    </form>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash">
+          {% for cat, msg in messages %}
+            <li class="{{ cat }}">{{ msg }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <small>Flask + SQLite • DB: <code>notes.sqlite3</code></small>
+  </footer>
+</body>
+</html>
